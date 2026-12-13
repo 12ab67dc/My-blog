@@ -1,0 +1,63 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      - MYSQL_DATABASE=djangoblog
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-ChangeMe_StrongMysqlPass_2026!}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    container_name: djangoblog_db
+
+  redis:
+    restart: always
+    image: redis:7-alpine
+    container_name: djangoblog_redis
+
+  djangoblog:
+    build:
+      context: ../../
+      dockerfile: Dockerfile
+    restart: always
+    command: bash -c 'sh /code/djangoblog/deploy/entrypoint.sh'
+    volumes:
+      - static_files:/code/djangoblog/collectedstatic
+      - ./logs:/code/djangoblog/logs
+      - ./uploads:/code/djangoblog/uploads
+    environment:
+      - DJANGO_DEBUG=False
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-ChangeMe_LongRandomSecretKey_2026_DjangoBlog!}
+      - DJANGO_CSRF_TRUSTED_ORIGINS=${DJANGO_CSRF_TRUSTED_ORIGINS:-https://yourdomain.com,https://yourdomain.com:8443}
+      - DJANGO_MYSQL_DATABASE=djangoblog
+      - DJANGO_MYSQL_USER=root
+      - DJANGO_MYSQL_PASSWORD=${MYSQL_ROOT_PASSWORD:-ChangeMe_StrongMysqlPass_2026!}
+      - DJANGO_MYSQL_HOST=db
+      - DJANGO_MYSQL_PORT=3306
+      - DJANGO_REDIS_URL=redis:6379/0
+      - DJANGO_EMAIL_HOST=${DJANGO_EMAIL_HOST:-}
+      - DJANGO_EMAIL_PORT=${DJANGO_EMAIL_PORT:-465}
+      - DJANGO_EMAIL_SSL=${DJANGO_EMAIL_SSL:-True}
+      - DJANGO_EMAIL_USER=${DJANGO_EMAIL_USER:-}
+      - DJANGO_EMAIL_PASSWORD=${DJANGO_EMAIL_PASSWORD:-}
+    depends_on:
+      - db
+      - redis
+    container_name: djangoblog_app
+
+  nginx:
+    restart: always
+    image: nginx:alpine
+    ports:
+      - "8443:8443"
+    volumes:
+      - ../nginx.8443.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+      - static_files:/code/djangoblog/collectedstatic:ro
+      - ./uploads:/code/djangoblog/uploads:ro
+    depends_on:
+      - djangoblog
+    container_name: djangoblog_nginx
+
+volumes:
+  mysql_data:
+  static_files:

@@ -1,0 +1,13 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+  {% if has_add_permission %}
+    <li>
+      <a href="{% url 'admin:blog_article_import_md' %}" class="addlink">
+        导入 Markdown
+      </a>
+    </li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

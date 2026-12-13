@@ -8,15 +8,15 @@
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg">
         {% trans 'Skip to content' %}
     </a>
-    <div class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3 lg:px-6">
+    <div class="mx-auto flex max-w-[90rem] items-center gap-4 px-3 py-3 sm:px-5 lg:px-6">
 
         {# Logo #}
-        <a href="/" class="group flex flex-col items-end leading-none">
-            <span class="text-2xl sm:text-3xl lg:text-[2.125rem] font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
+        <a href="/" class="group flex shrink-0 flex-col items-start gap-1">
+            <span class="whitespace-nowrap text-lg sm:text-xl lg:text-2xl font-bold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
                 {{ SITE_NAME }}
             </span>
             {% if SITE_DESCRIPTION %}
-            <span class="text-[11px] text-muted-foreground tracking-wide">
+            <span class="whitespace-nowrap text-xs leading-normal text-muted-foreground tracking-wide">
                 {{ SITE_DESCRIPTION }}
             </span>
             {% endif %}
@@ -32,7 +32,7 @@
              hx-push-url="true">
             {% current_nav_item request as nav_active %}
             <a href="{% url 'blog:index' %}"
-               class="relative rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if nav_active == 'index' %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}"
+               class="relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if nav_active == 'index' %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}"
                {% if nav_active == 'index' %}aria-current="page"{% endif %}>
                 {% trans 'index' %}
                 {% if nav_active == 'index' %}<span class="absolute bottom-0 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-primary"></span>{% endif %}
@@ -49,7 +49,7 @@
                     <button @click="open = !open"
                             :aria-expanded="open.toString()"
                             aria-haspopup="true"
-                            class="relative flex items-center gap-1 rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if request.path == category.get_absolute_url %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}">
+                            class="relative flex whitespace-nowrap items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if request.path == category.get_absolute_url %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}">
                         {{ category.name }}
                         <svg class="size-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -78,7 +78,7 @@
                 {% else %}
                 {# Leaf category — simple link #}
                 <a href="{{ category.get_absolute_url }}"
-                   class="relative rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if request.path == category.get_absolute_url %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}">
+                   class="relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if request.path == category.get_absolute_url %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}">
                     {{ category.name }}
                     {% if request.path == category.get_absolute_url %}<span class="absolute bottom-0 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-primary"></span>{% endif %}
                 </a>
@@ -89,14 +89,14 @@
             <span class="mx-1 h-4 w-px bg-border/60"></span>
 
             <a href="{% url 'blog:archives' %}"
-               class="relative rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if nav_active == 'archives' %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}"
+               class="relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if nav_active == 'archives' %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}"
                {% if nav_active == 'archives' %}aria-current="page"{% endif %}>
                 归档
                 {% if nav_active == 'archives' %}<span class="absolute bottom-0 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-primary"></span>{% endif %}
             </a>
             {% for page in nav_pages %}
                 <a href="{{ page.get_absolute_url }}"
-                   class="relative rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if request.path == page.get_absolute_url %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}"
+                   class="relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-200 hover:bg-secondary hover:text-foreground {% if request.path == page.get_absolute_url %}text-primary bg-primary/5{% else %}text-muted-foreground{% endif %}"
                    {% if request.path == page.get_absolute_url %}aria-current="page"{% endif %}>
                     {{ page.title }}
                     {% if request.path == page.get_absolute_url %}<span class="absolute bottom-0 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-primary"></span>{% endif %}
@@ -104,9 +104,9 @@
             {% endfor %}
 
             {# External: tools site #}
-            <span class="mx-2 h-4 w-px bg-border"></span>
+            <span class="mx-1.5 h-4 w-px bg-border"></span>
             <a href="https://tools.lylinux.net/" target="_blank" rel="noopener"
-               class="flex items-center gap-1 rounded-lg px-3.5 py-2 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-secondary hover:text-foreground">
+               class="flex whitespace-nowrap items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-secondary hover:text-foreground">
                 工具站
                 <svg class="size-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
             </a>
@@ -128,8 +128,8 @@
                    class="flex-1 min-w-0 appearance-none bg-transparent p-0 border-0 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"/>
         </form>
 
-        {# Right: theme toggle + mobile menu #}
-        <div class="ml-auto flex items-center gap-0.5 lg:ml-0">
+        {# Right: theme toggle + account menu + mobile menu #}
+        <div class="ml-auto flex shrink-0 items-center gap-1.5 lg:ml-0">
             {# Theme toggle #}
             <button class="size-9 rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                     @click="window.themeManager && window.themeManager.toggle()"
@@ -143,6 +143,82 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M12 8a4 4 0 100 8 4 4 0 000-8z"/>
                 </svg>
             </button>
+
+            {# Desktop Account Menu #}
+            <div class="hidden lg:flex items-center gap-1.5">
+                {% if user.is_authenticated %}
+                    <div class="relative" x-data="{ userOpen: false }"
+                         @mouseenter="userOpen = true"
+                         @mouseleave="userOpen = false"
+                         @click.outside="userOpen = false">
+                        <button type="button"
+                                @click="userOpen = !userOpen"
+                                :aria-expanded="userOpen.toString()"
+                                aria-haspopup="true"
+                                class="flex items-center gap-1.5 rounded-lg border border-border/70 bg-secondary/50 px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary">
+                            <svg class="size-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A9 9 0 1118.879 17.804M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span class="max-w-28 truncate">{{ user.username }}</span>
+                            <svg class="size-3.5 text-muted-foreground transition-transform duration-200" :class="userOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div x-show="userOpen"
+                             x-transition:enter="transition ease-out duration-150"
+                             x-transition:enter-start="opacity-0 translate-y-1"
+                             x-transition:enter-end="opacity-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-100"
+                             x-transition:leave-start="opacity-100"
+                             x-transition:leave-end="opacity-0"
+                             class="absolute right-0 top-full z-50 mt-1.5 w-48 overflow-hidden rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-foreground/5"
+                             role="menu"
+                             x-cloak>
+                            <div class="border-b border-border/60 px-3 py-2">
+                                <p class="truncate text-sm font-semibold text-foreground">{{ user.username }}</p>
+                                {% if user.email %}
+                                    <p class="truncate text-xs text-muted-foreground">{{ user.email }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="mt-1 flex flex-col gap-0.5">
+                                {% if user.is_superuser %}
+                                    <a href="/admin/" rel="nofollow" hx-boost="false"
+                                       class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground transition-colors hover:bg-secondary hover:text-primary">
+                                        <svg class="size-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        </svg>
+                                        <span>{% trans 'management site' %}</span>
+                                    </a>
+                                    <a href="{% url 'admin:blog_article_import_md' %}" rel="nofollow" hx-boost="false"
+                                       class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground transition-colors hover:bg-secondary hover:text-primary">
+                                        <svg class="size-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                        </svg>
+                                        <span>导入 Markdown</span>
+                                    </a>
+                                {% endif %}
+                                <a href="{% url 'account:logout' %}" rel="nofollow" hx-boost="false"
+                                   class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground transition-colors hover:bg-secondary hover:text-primary">
+                                    <svg class="size-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                    </svg>
+                                    <span>{% trans 'logout' %}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'account:login' %}" rel="nofollow" hx-boost="false"
+                       class="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                        {% trans 'login' %}
+                    </a>
+                    <a href="{% url 'account:register' %}" rel="nofollow" hx-boost="false"
+                       class="whitespace-nowrap rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">
+                        {% trans 'register' %}
+                    </a>
+                {% endif %}
+            </div>
 
             {# Mobile menu button #}
             <button class="size-9 rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
@@ -275,6 +351,42 @@
                 <svg class="size-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 工具站
             </a>
+
+            {# Mobile Account Menu #}
+            <div class="my-1 border-t border-border/60"></div>
+            {% if user.is_authenticated %}
+                <div class="px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                    已登录：{{ user.username }}
+                </div>
+                {% if user.is_superuser %}
+                    <a href="/admin/" rel="nofollow" hx-boost="false"
+                       @click="$store.nav.mobileOpen = false"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary">
+                        {% trans 'management site' %}
+                    </a>
+                    <a href="{% url 'admin:blog_article_import_md' %}" rel="nofollow" hx-boost="false"
+                       @click="$store.nav.mobileOpen = false"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary">
+                        导入 Markdown
+                    </a>
+                {% endif %}
+                <a href="{% url 'account:logout' %}" rel="nofollow" hx-boost="false"
+                   @click="$store.nav.mobileOpen = false"
+                   class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary">
+                    {% trans 'logout' %}
+                </a>
+            {% else %}
+                <a href="{% url 'account:login' %}" rel="nofollow" hx-boost="false"
+                   @click="$store.nav.mobileOpen = false"
+                   class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary">
+                    {% trans 'login' %}
+                </a>
+                <a href="{% url 'account:register' %}" rel="nofollow" hx-boost="false"
+                   @click="$store.nav.mobileOpen = false"
+                   class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-secondary">
+                    {% trans 'register' %}
+                </a>
+            {% endif %}
         </div>
     </nav>
 </header>

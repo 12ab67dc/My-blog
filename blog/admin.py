@@ -1,12 +1,59 @@
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
-from django.urls import reverse
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect, render
+from django.urls import path, reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 # Register your models here.
+from .markdown_import import decode_markdown_bytes, import_markdown_article
 from .models import Article, Category, Tag, Links, SideBar, BlogSettings
+
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleFileField(forms.FileField):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault(
+            'widget',
+            MultipleFileInput(attrs={'accept': '.md,.markdown,text/markdown'}),
+        )
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        single_file_clean = super().clean
+        if isinstance(data, (list, tuple)):
+            return [single_file_clean(d, initial) for d in data]
+        return [single_file_clean(data, initial)]
+
+
+class MarkdownImportForm(forms.Form):
+    files = MultipleFileField(
+        label='Markdown 文件',
+        help_text='支持选择一个或多个 .md / .markdown 文件（UTF-8 编码），可自动解析 Front Matter（title、category、tags、date、status、show_toc）。',
+    )
+    default_category = forms.ModelChoiceField(
+        label='默认分类',
+        queryset=Category.objects.all(),
+        required=False,
+        help_text='当文件未在 Front Matter 中指定 category 时使用；留空则自动归入“未分类”。',
+    )
+    default_status = forms.ChoiceField(
+        label='默认发布状态',
+        choices=Article.STATUS_CHOICES,
+        initial='p',
+        help_text='当文件未在 Front Matter 中指定 status 时使用。',
+    )
+    update_existing = forms.BooleanField(
+        label='覆盖同名文章',
+        required=False,
+        initial=False,
+        help_text='勾选后，若已存在相同标题的文章，则更新其正文和属性；否则跳过同名文章。',
+    )
 
 
 class ArticleForm(forms.ModelForm):
@@ -40,6 +87,7 @@ open_article_commentstatus.short_description = _('Open article comments')
 
 
 class ArticlelAdmin(admin.ModelAdmin):
+    change_list_template = 'admin/blog/article/change_list.html'
     list_per_page = 20
     search_fields = ('body', 'title')
     form = ArticleForm
@@ -90,6 +138,74 @@ class ArticlelAdmin(admin.ModelAdmin):
             from djangoblog.utils import get_current_site
             site = get_current_site().domain
             return site
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                'import-md/',
+                self.admin_site.admin_view(self.import_md_view),
+                name='blog_article_import_md',
+            ),
+        ]
+        return custom_urls + urls
+
+    def import_md_view(self, request):
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+
+        if request.method == 'POST':
+            form = MarkdownImportForm(request.POST, request.FILES)
+            if form.is_valid():
+                counts = {'created': 0, 'updated': 0, 'skipped': 0}
+                errors = []
+                default_category = form.cleaned_data['default_category']
+                default_status = form.cleaned_data['default_status']
+                update_existing = form.cleaned_data['update_existing']
+
+                for uploaded in form.cleaned_data['files']:
+                    if not uploaded.name.lower().endswith(('.md', '.markdown')):
+                        errors.append(f'{uploaded.name}: 仅支持 .md 或 .markdown 文件')
+                        continue
+                    try:
+                        text = decode_markdown_bytes(uploaded.read())
+                        result = import_markdown_article(
+                            text,
+                            uploaded.name,
+                            author=request.user,
+                            default_category=default_category,
+                            default_status=default_status,
+                            update_existing=update_existing,
+                        )
+                        counts[result.action] += 1
+                    except Exception as exc:
+                        errors.append(f'{uploaded.name}: {exc}')
+
+                if counts['created'] or counts['updated']:
+                    from djangoblog.utils import cache
+                    cache.clear()
+
+                if any(counts.values()):
+                    self.message_user(
+                        request,
+                        f"导入完成：新增 {counts['created']} 篇，更新 {counts['updated']} 篇，跳过 {counts['skipped']} 篇。",
+                        level=messages.SUCCESS,
+                    )
+                for err in errors:
+                    self.message_user(request, err, level=messages.ERROR)
+
+                if not errors:
+                    return redirect('admin:blog_article_changelist')
+        else:
+            form = MarkdownImportForm()
+
+        context = {
+            **self.admin_site.each_context(request),
+            'opts': self.model._meta,
+            'title': '导入 Markdown 文章',
+            'form': form,
+        }
+        return render(request, 'admin/blog/article/import_md.html', context)
 
 
 class TagAdmin(admin.ModelAdmin):

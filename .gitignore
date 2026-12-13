@@ -64,6 +64,12 @@ target/
 .iml
 # virtualenv
 venv/
+.venv/
+
+# local sqlite & deploy secrets
+db.sqlite3
+deploy/docker-compose/.env
+deploy/docker-compose/certs/
 
 collectedstatic/
 djangoblog/whoosh_index/
